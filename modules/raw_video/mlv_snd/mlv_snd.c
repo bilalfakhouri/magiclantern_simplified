@@ -59,6 +59,13 @@ extern WEAK_FUNC(ret_0) int SoundDevActiveIn(uint32_t);
 extern WEAK_FUNC(ret_0) int SoundDevShutDownIn();
 extern WEAK_FUNC(ret_0) int StopASIFDMAADC();
 extern void SetSamplingRate(int sample_rate, int channels);
+
+/* Cameras where the core provides the ASIF functions on top of Canon's
+ * SoundDev (DIGIC 8, src/sounddev-d8.c) record one fixed format.
+ * Returns 0 on other cameras. */
+extern WEAK_FUNC(ret_0) int sounddev_d8_get_format(uint32_t *sample_rate,
+                                                   uint32_t *bits,
+                                                   uint32_t *channels);
 extern uint64_t get_us_clock();
 
 extern void mlv_rec_get_slot_info(int32_t slot, uint32_t *size, void **address);
@@ -341,6 +348,17 @@ static void mlv_snd_queue_slot()
 
 static void mlv_snd_prepare_audio()
 {
+    /* fixed format: none of the older cameras' setup below applies,
+     * and its register write is for DIGIC 4/5 hardware */
+    uint32_t rate, bits, channels;
+    if (sounddev_d8_get_format(&rate, &bits, &channels))
+    {
+        mlv_snd_in_sample_rate = rate;
+        mlv_snd_in_bits_per_sample = bits;
+        mlv_snd_in_channels = channels;
+        return;
+    }
+
     mlv_snd_in_sample_rate = mlv_snd_rates[mlv_snd_rate_sel];
 
     /* some models may need this */
@@ -649,6 +667,18 @@ static void mlv_snd_trace_buf(char *caption, uint8_t *buffer, uint32_t length)
 }
 
 
+static MENU_UPDATE_FUNC(mlv_snd_rate_update)
+{
+    uint32_t rate, bits, channels;
+    if (sounddev_d8_get_format(&rate, &bits, &channels))
+    {
+        MENU_SET_VALUE("%d kHz", rate / 1000);
+        MENU_SET_WARNING(MENU_WARN_INFO,
+            "This camera records %d Hz, %d-bit, %d channels only.",
+            rate, bits, channels);
+    }
+}
+
 static struct menu_entry mlv_snd_menu[] =
 {
     {
@@ -670,6 +700,7 @@ static struct menu_entry mlv_snd_menu[] =
                 .min        = 0,
                 .max        = COUNT(mlv_snd_rates)-1,
                 .choices    = CHOICES(MLV_SND_RATE_TEXT),
+                .update     = mlv_snd_rate_update,
                 .help       = "[mlv_snd] Select your sampling rate.",
             },
             {

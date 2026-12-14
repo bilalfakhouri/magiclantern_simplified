@@ -188,3 +188,10 @@
 
 //address of XimrContext structure to redraw in FEATURE_VRAM_RGBA
 #define XIMR_CONTEXT 0x9329C
+
+// Canon's sound objects, 0 until each is initialised. src/sounddev-d8.c
+// checks them before recording, since Canon asserts without them.
+#define SOUNDDEV_APROCCTRL_PTR  0x8C04  // AprocCtrl, see AprocCtrl_GetMovieAdr
+#define SOUNDDEV_ACTRL_PTR      0x8C88  // ACTRL state machine, see ACTRL_IsActiveState
+#define SOUNDDEV_ASTRM_PTR      0x8CB8  // AStrm, see AStrm_RecStart ("this")
+#define SOUNDDEV_REC_PARAM_PTR  0x5864  // SoundDev rec params, written by SoundDev_SetRecParam

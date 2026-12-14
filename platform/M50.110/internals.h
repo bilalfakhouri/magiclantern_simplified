@@ -34,6 +34,9 @@
 /* patch raw buffer parameters in Canon code */
 #define CONFIG_EDMAC_RAW_PATCH
 
+/* sound recording: ASIF functions on top of Canon's SoundDev (src/sounddev-d8.c) */
+#define CONFIG_SOUNDDEV_D8
+
 /* hooking EFV_STATE ends with EvfCap crashes, requires investigation */
 //#define CONFIG_STATE_OBJECT_HOOKS
 
