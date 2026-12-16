@@ -336,7 +336,7 @@ static void fps_read_current_timer_values();
     // 4K25: 25 x 0x44F x 0xADE = 76.714 MHz
     // 4K30: 30 x 0x44F x 0x911 = 76.802 MHz
 	#define TG_FREQ_BASE 77000000
-	#elif defined(M50)
+	#elif defined(CONFIG_M50)
     // 1080p24: 24 x 0x2D1 x 0x617 = 26.977 MHz
     // 1080p25: 25 x 0x2D1 x 0x5D7 = 26.947 MHz
     // 1080p30: 30 x 0x2D1 x 0x4DF = 26.973 MHz
