@@ -322,7 +322,23 @@ static void fps_read_current_timer_values();
     // Variable, like 200D?  Different base clock though.
 
 #elif defined(CONFIG_DIGIC_VIII) || defined(CONFIG_DIGIC_X)
+    #if defined(CONFIG_M6II)
+    // 1080p24: 24 x 0x5FF x 0x825 = 76.811 MHz
+    // 1080p25: 25 x 0x5FF x 0x7D0 = 76.750 MHz
+    // 1080p30: 30 x 0x5FF x 0x684 = 76.811 MHz
+    // 1080p50: 50 x 0x5FF x 0x3E8 = 76.750 MHz
+    // 1080p60: 60 x 0x5FF x 0x342 = 76.811 MHz
+
+    // 1080p100: 100 x 0x3D7 x 0x30B = 76.576 MHz
+    // 1080p120: 120 x 0x3D7 x 0x28B = 76.792 MHz
+
+    // 4K24: 24 x 0x44F x 0xB55 = 76.795 MHz
+    // 4K25: 25 x 0x44F x 0xADE = 76.714 MHz
+    // 4K30: 30 x 0x44F x 0x911 = 76.802 MHz
+	#define TG_FREQ_BASE 77000000
+    #else
     #define TG_FREQ_BASE 32000000 //copy from 700D
+    #endif
     #define FPS_TIMER_A_MIN (fps_timer_a_orig)
 #elif defined(CONFIG_100D)
     #define TG_FREQ_BASE 32000000
