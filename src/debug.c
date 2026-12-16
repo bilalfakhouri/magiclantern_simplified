@@ -349,12 +349,6 @@ static void run_test()
 {
     DryosDebugMsg(0, 15, "run_test fired");
 
-    // This is useful for devs, via normal users, as it dumps the internal
-    // log to disk as log0000.log.  This holds DryosDebugMsg() messages,
-    // before sending to uart.  Holds more events than you see on uart,
-    // since dm_store is more permissive than dm_print.
-    call("dumpf");
-
 #if 0 && defined(CONFIG_200D)
     // Want to run a quick test?  You can hack it in here,
     // after modifying the above guards.  The guards allow
