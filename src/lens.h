@@ -301,7 +301,7 @@ void lens_set_kelvin(int k);
 void lens_set_kelvin_value_only(int k);
 void lens_set_custom_wb_gains(int gain_R, int gain_G, int gain_B);
 
-#ifdef CONFIG_DIGIC_X
+#ifdef CONFIG_DIGIC_8X
 /* ISO up to 204800 and shutter up to 1/16000, see lens.c */
 #define ISO_ARRAY_LEN 63
 #define SHUTTER_ARRAY_LEN 154

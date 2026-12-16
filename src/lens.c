@@ -54,7 +54,7 @@ const uint32_t values_iso[ISO_ARRAY_LEN] =
          500,560,640,700,750,800,860,930,1000,1100,
          1250,1400,1500,1600,1750,1900,2000,2250,2500,2800,
          3000,3200,3500,3750,4000,4500,5000,5500,6000,6400,
-         #ifdef CONFIG_DIGIC_X
+         #ifdef CONFIG_DIGIC_8X
          8000,10000,12800,16000,20000,25600,32000,40000,51200,64000,
          80000,102400,204800
          #else
@@ -67,7 +67,7 @@ const uint8_t codes_iso[ISO_ARRAY_LEN] =
          91, 92, 93, 94, 95, 96, 97, 98,  99, 100,
          101, 102, 103, 104, 105, 106, 107, 108, 109, 110,
          111, 112, 113, 114, 115, 116, 117, 118, 119, 120,
-         #ifdef CONFIG_DIGIC_X
+         #ifdef CONFIG_DIGIC_8X
          /* 1/3 stops from 6400 (R8: 8000 ... 102400, H = 204800) */
          123, 125, 128, 131, 133, 136, 139, 141, 144, 147,
          149, 152, 160
@@ -105,7 +105,7 @@ const uint16_t values_shutter[SHUTTER_ARRAY_LEN] =
          900,1000,1100,1200,1250,1500,1600,1700,1900,2000,
          2300,2400,2500,3000,3200,3500,3800,4000,4500,4800,
          5000,6000,6400,7200,7800,8000,
-         #ifdef CONFIG_DIGIC_X
+         #ifdef CONFIG_DIGIC_8X
          8700,9500,10000,12000,12800,13500,14500,16000
          #endif
         };
@@ -125,7 +125,7 @@ const uint8_t codes_shutter[SHUTTER_ARRAY_LEN] =
         135, 136, 137, 138, 139, 140, 141, 142, 143, 144,
         145, 146, 147, 148, 149, 150, 151, 152, 153, 154,
         155, 156, 157, 158, 159, 160,
-        #ifdef CONFIG_DIGIC_X
+        #ifdef CONFIG_DIGIC_8X
         /* up to 1/16000 (R8 electronic shutter) */
         161, 162, 163, 164, 165, 166, 167, 168
         #endif
@@ -1561,7 +1561,7 @@ extern int bv_auto;
     #define CONFIG_MOVIE_EXPO_OVERRIDE_DISABLE_SYNC_WITH_PROPS
 #endif
 
-#ifdef CONFIG_DIGIC_X
+#ifdef CONFIG_DIGIC_8X
 /* DIGIC X exposure properties: stops * 0x300 (0x100 = 1/3 stop), with the
  * zero at Av 0 (f/1.0), Tv 0 (1") and Sv 0 (ISO 3.125). Measured on R8 1.4.0:
  *   aperture  16 bit   EF f/2.8 = 0x900, f/22 = 0x1B00, EF 50/1.8 open 0x540;
@@ -1600,7 +1600,7 @@ static int lens_dx_to_raw(int value, int zero_stops)
 
 static int aperture_prop_to_raw(const uint32_t *buf)
 {
-#ifdef CONFIG_DIGIC_X
+#ifdef CONFIG_DIGIC_8X
     int av = (uint16_t) buf[0];
     return av ? lens_dx_to_raw(av, 1) : 0;      /* 0: no lens */
 #else
@@ -1612,7 +1612,7 @@ static int aperture_prop_to_raw(const uint32_t *buf)
  * for PROP_SHUTTER on DIGIC X, 0 is 1" */
 static int shutter_prop_to_raw(const uint32_t *buf, int zero_is_unset)
 {
-#ifdef CONFIG_DIGIC_X
+#ifdef CONFIG_DIGIC_8X
     int tv = (int16_t) buf[0];
     if (tv == 0 && zero_is_unset)
     {
@@ -1631,7 +1631,7 @@ static int shutter_prop_to_raw(const uint32_t *buf, int zero_is_unset)
 
 static int iso_prop_to_raw(const uint32_t *buf)
 {
-#ifdef CONFIG_DIGIC_X
+#ifdef CONFIG_DIGIC_8X
     int sv = buf[0];
     return sv ? lens_dx_to_raw(sv, 4) : 0;      /* 0: Auto ISO */
 #else
