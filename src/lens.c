@@ -1526,8 +1526,13 @@ static void lensinfo_set_shutter(int raw)
     update_stuff();
 }
 
+/* before limiting it to what the lens can do */
+static int aperture_unlimited = 0;
+
 static void lensinfo_set_aperture(int raw)
 {
+    aperture_unlimited = raw;
+
     if (raw)
     {
         if (lens_info.raw_aperture_min && lens_info.raw_aperture_max)
@@ -2092,15 +2097,10 @@ PROP_HANDLER( PROP_LENS_DYNAMIC_DATA )
     // This can be used to fake PROP_AF_MODE. Works only on lenses with physical AF/MF switch.
     //af_mode = (_dynamic->st2 & 0x80) ? AF_MODE_MANUAL_FOCUS : AF_MODE_ONE_SHOT; // true -> MF, false -> AF
 
-    /*
-    // Disabled for now. Requires lens_info rewrite due to storage size change
-    lens_info.raw_aperture_min = _dynamic->AVO;
-    lens_info.raw_aperture_max = _dynamic->AVMAX;
-    if (lens_info.raw_aperture < lens_info.raw_aperture_min || lens_info.raw_aperture > lens_info.raw_aperture_max)
-    {
-        int raw = COERCE(lens_info.raw_aperture, lens_info.raw_aperture_min, lens_info.raw_aperture_max);
-        lensinfo_set_aperture(raw); // valid limits changed
-    } */
+    /* same units as the exposure properties; 0: no lens, or it doesn't tell */
+    lens_info.raw_aperture_min = _dynamic->AVO ? lens_dx_to_raw(_dynamic->AVO, 1) : 0;
+    lens_info.raw_aperture_max = _dynamic->AVMAX ? lens_dx_to_raw(_dynamic->AVMAX, 1) : 0;
+    lensinfo_set_aperture(aperture_unlimited); // valid limits changed
 
     // PROP_LENS_DYNAMIC_DATA provides focus near and focus far values.
     // We compute focus dist using harmonic mean ( 2*Dn*Df / (Dn + Df) )
