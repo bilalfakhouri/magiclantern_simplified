@@ -119,6 +119,8 @@
 
 #define YUV422_HD_BUFFER_DMA_ADDR 0x0 // it expects this to be shamem_read(some_DMA_ADDR)
 
+#define RAW_LV_EDMAC_CHANNEL_ADDR 0xd0420200 // channel 3. EDOMAIN_EDMAC_1_WR_M1
+
 /* WRONG! */
 #define HALFSHUTTER_PRESSED         0
 /* kitor: I was unable to find any related stuff from 200D

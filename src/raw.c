@@ -1083,6 +1083,12 @@ int raw_update_params_work()
         skip_right  = zoom ? 0 : 8;
         #endif
 
+        #ifdef CONFIG_M50
+        // these are for 1080p, 720p and photo LV (2096), 4K and 4K x5 (4368, 4288)
+        skip_top    = 34;
+        skip_left   = (width == 4368 || width == 4288) ? 264 : 88;
+        #endif
+
         dbg_printf("LV raw buffer: %x (%dx%d)\n", raw_info.buffer, width, height);
         dbg_printf("Skip left:%d right:%d top:%d bottom:%d\n", skip_left, skip_right, skip_top, skip_bottom);
 #endif
@@ -1388,11 +1394,13 @@ int raw_update_params_work()
          * so we do this by compensating the white level manually
          * warning: this may exceed 16383!
          */
+#ifdef SHAD_GAIN_REGISTER   /* not known on DIGIC 8 yet */
         int shad_gain = shamem_read(SHAD_GAIN_REGISTER);
 
         raw_info.white_level -= raw_info.black_level;
         raw_info.white_level = raw_info.white_level * 3444 / shad_gain; /* 0.25 EV correction, so LiveView matches CR2 exposure */
         raw_info.white_level += raw_info.black_level;
+#endif
 
         /* in photo LiveView, ISO is not the one selected from Canon menu,
          * so the computed dynamic range has nothing to do with the one from CR2 pics
@@ -2625,6 +2633,10 @@ void raw_lv_release()
 
 void raw_lv_request_bpp(int bpp)
 {
+#ifdef CONFIG_DIGIC_VIII
+    // for this commit, immediately return.
+    return;
+#else
     take_semaphore(raw_sem, 0);
 
     /* raw bit depth setup is done from PACK32_MODE register (mask 0x131) */
@@ -2681,6 +2693,7 @@ void raw_lv_request_bpp(int bpp)
     }
 
     give_semaphore(raw_sem);
+#endif
 }
 
 void raw_lv_request_digital_gain(int gain)
