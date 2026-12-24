@@ -2205,13 +2205,40 @@ int _raw_lv_get_iso_post_gain()
 
 #endif // CONFIG_EDMAC_RAW_SLURP
 
+#ifdef RAW_LV_PITCH_ADDR
+uint32_t raw_lv_pitch(uint32_t width)
+{
+    return width * raw_info.bits_per_pixel / 8;
+}
+
+#define RAW_PITCH_STR_(x) #x
+#define RAW_PITCH_STR(x)  RAW_PITCH_STR_(x)
+
+/* installed at startup, see mmu_patches.h
+ * replaces two instructions: r0 = r0 * 7 / 4; r1-r3, ip and lr are not in use there */
+void __attribute__((noinline,naked,aligned(4)))
+raw_lv_pitch_hook(void)
+{
+    asm volatile(
+        "bl   raw_lv_pitch\n"
+        "movw ip, #:lower16:(" RAW_PITCH_STR(RAW_LV_PITCH_ADDR) " + 9)\n"
+        "movt ip, #:upper16:(" RAW_PITCH_STR(RAW_LV_PITCH_ADDR) " + 9)\n"
+        "bx   ip\n"
+    );
+}
+#endif // RAW_LV_PITCH_ADDR
+
 int raw_lv_settings_still_valid()
 {
     /* should be fast enough for vsync calls */
     if (!lv_raw_enabled) return 0;
     int w, h;
     if (!raw_lv_get_resolution(&w, &h)) return 0;
+#ifdef RAW_LV_PITCH_ADDR
+    if (w != raw_info.width * raw_info.bits_per_pixel / 14 || h != raw_info.height) return 0;
+#else
     if (w != raw_info.width || h != raw_info.height) return 0;
+#endif
     return 1;
 }
 #endif // CONFIG_RAW_LIVEVIEW

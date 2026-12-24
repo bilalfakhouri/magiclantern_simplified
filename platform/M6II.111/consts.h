@@ -163,6 +163,10 @@ EC811[1]>VramState
 #define RAW_LV_EDMAC_CHANNEL_ADDR 0xd0420200 // channel 3. EDOMAIN_EDMAC_1_WR_M1
 #define RAW_LV_PACKMODE_ADDR      0x109E4    // channel 3. PackMode (bitdepth) field (0x10970 + 0x74)
 
+// RAW pitch: Canon's code for channel 3, r0 = r0 * 7 / 4 (14-bit), Mem1Path.c, runs from RAM
+#define RAW_LV_PITCH_ADDR         0x02285974
+#define RAW_LV_PITCH_ORIG         { 0xC0, 0xEB, 0xC0, 0x00, 0xC0, 0xF3, 0x9C, 0x00 }
+
 // At time of writing R uses here "DispOperator_PropertyMasterSetDisplayTurnOffOn (%d)"
 // but I already found that our code expects this to be display statobject state
 #define _DISPDEV_STRUCT *(unsigned int *)0xb088
