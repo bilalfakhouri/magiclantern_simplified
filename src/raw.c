@@ -2639,14 +2639,17 @@ void raw_lv_release()
 
 void raw_lv_request_bpp(int bpp)
 {
-#ifdef CONFIG_DIGIC_VIII
-    // for this commit, immediately return.
-    return;
-#else
     take_semaphore(raw_sem, 0);
 
     /* raw bit depth setup is done from PACK32_MODE register (mask 0x131) */
-    #if defined(CONFIG_DIGIC_45)
+    #if defined(CONFIG_DIGIC_VIII)
+        enum {
+            MODE_16BIT = 0x2, // unknown, copying 14 bit for now
+            MODE_14BIT = 0x2, // default value, 14-bit
+            MODE_12BIT = 0x1, //                12-bit
+            MODE_10BIT = 0x0, //                10-bit
+        };
+    #elif defined(CONFIG_DIGIC_45)
         const uint32_t PACK32_MODE = 0xC0F08094;
         enum {
             // SJE I don't see these values getting written on 70D.
@@ -2683,14 +2686,24 @@ void raw_lv_request_bpp(int bpp)
 
     int bpp_index = COERCE((bpp-10)/2, 0, COUNT(modes));
 
-    if (shamem_read(PACK32_MODE) == modes[bpp_index])
+    #if defined(CONFIG_DIGIC_VIII)
+    const uint32_t current_mode = MEM(RAW_LV_PACKMODE_ADDR);
+    #else
+    const uint32_t current_mode = shamem_read(PACK32_MODE);
+    #endif
+
+    if (current_mode == modes[bpp_index])
     {
         /* no change needed */
         ASSERT(raw_info.bits_per_pixel == bpp);
     }
     else
     {
+        #if defined(CONFIG_DIGIC_VIII)
+        MEM(RAW_LV_PACKMODE_ADDR) = modes[bpp_index];
+        #else
         EngDrvOut(PACK32_MODE, modes[bpp_index]);
+        #endif
         raw_info.bits_per_pixel = bpp;
         raw_info.pitch = raw_info.width * raw_info.bits_per_pixel / 8;
         raw_info.frame_size = raw_info.pitch * raw_info.height;
@@ -2699,7 +2712,6 @@ void raw_lv_request_bpp(int bpp)
     }
 
     give_semaphore(raw_sem);
-#endif
 }
 
 void raw_lv_request_digital_gain(int gain)
