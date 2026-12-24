@@ -279,6 +279,15 @@ DATA_PTR(   0x139b8,  LiveViewApp_dialog)                   // in StartLiveViewA
 
 
 
+/** Audio: SoundDev movie path, used by src/sounddev-d8.c **/
+THUMB_FN(0xe04fa034,  SoundDev_SetAudioInit)                // (1, 0, sync, format) -> ACTRL_RecDeviceOn
+THUMB_FN(0xe04fa8fc,  SoundDev_SetRecParam)                 // (struct sounddev_rec_param *)
+THUMB_FN(0xe04fa0d2,  SoundDev_SetMovieStart)               // (2) -> ACTRL_RecStart
+THUMB_FN(0xe04fa2fc,  SoundDev_SetInStart)                  // starts the input, from the start callback
+THUMB_FN(0xe04fa278,  SoundDev_SetMovieStop)                // (3) -> ACTRL_RecStop
+THUMB_FN(0xe04fa2b4,  SoundDev_SetAudioEnd)                 // (4) -> ACTRL_RecDeviceOff
+THUMB_FN(0xe02bec24,  ACTRL_IsActiveState)                  // (state mask, lock), 1 if ACTRL's state is in the mask
+
 /**
  * STUFF BELOW IS WRONG!
  **/

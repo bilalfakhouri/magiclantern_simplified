@@ -192,3 +192,7 @@ extern int winsys_bmp_dirty_bit_neg;
 
 //address of XimrContext structure to redraw in FEATURE_VRAM_RGBA
 #define XIMR_CONTEXT 0x9329C
+
+// Canon's AprocCtrl object, see AprocCtrl_GetMovieAdr. The last of Canon's sound
+// objects to be created: src/sounddev-d8.c checks it before recording.
+#define SOUNDDEV_APROCCTRL_PTR  0x8C04
