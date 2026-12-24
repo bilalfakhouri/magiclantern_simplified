@@ -195,6 +195,15 @@ THUMB_FN(0xe057978a, CreateResLockEntry)
 THUMB_FN(0xe0579972, LockEngineResources)
 THUMB_FN(0xe0579a0c, UnLockEngineResources)
 
+/** Audio: SoundDev movie path, used by src/sounddev-d8.c **/
+THUMB_FN(0xe03b7eda,  SoundDev_SetAudioInit)                // (1, 0, sync, format) -> ACTRL_RecDeviceOn
+THUMB_FN(0xe03b86a6,  SoundDev_SetRecParam)                 // (struct sounddev_rec_param *), 0x4C bytes
+THUMB_FN(0xe03b80e8,  SoundDev_SetMovieStart)               // (2) -> ACTRL_RecStart
+THUMB_FN(0xe03b81fc,  SoundDev_SetInStart)                  // starts the input, from the start callback
+THUMB_FN(0xe03b8142,  SoundDev_SetMovieStop)                // (3) -> ACTRL_RecStop
+THUMB_FN(0xe03b817e,  SoundDev_SetAudioEnd)                 // (4) -> ACTRL_RecDeviceOff
+THUMB_FN(0xe029137e,  ACTRL_IsActiveState)                  // (state mask, lock), 1 if ACTRL's state is in the mask
+
 /** Uncategorized **/
 DATA_PTR(0x14684, sd_device)
 THUMB_FN(0xe0818adc, _LoadCalendarFromRTC)

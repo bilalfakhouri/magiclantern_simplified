@@ -26,6 +26,10 @@
 // include edmac-memcpy-d8.c from src dir
 #define CONFIG_EDMAC_MEMCPY_D8
 
+/* sound recording: ASIF functions on top of Canon's SoundDev (src/sounddev-d8.c) */
+#define CONFIG_SOUNDDEV_D8
+#define CONFIG_SOUNDDEV_REC_PARAM_V2
+
 /* hooking EFV_STATE ends with EvfCap crashes, requires investigation */
 #define CONFIG_STATE_OBJECT_HOOKS
 #define CONFIG_EVF_STATE_SYNC

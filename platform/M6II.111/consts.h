@@ -198,6 +198,10 @@ EC811[1]>VramState
 #define XCM_PTR *(unsigned int *)0x78ce8
 #define XIMR_CONTEXT ((unsigned int *)(XCM_PTR + 0x10))
 
+// Canon's AprocCtrl object, see AprocCtrl_GetMovieAdr. The last of Canon's sound
+// objects to be created: src/sounddev-d8.c checks it before recording.
+#define SOUNDDEV_APROCCTRL_PTR  0xACD4  // 0xACB0 + 0x24
+
 // Now it goes to GRAPHICS_ImageZoom*... eg GRAPHICS_ImageZoomDown e053dd0a
 // It calls e041744c that returns from 0x1000C... confirmed on camera
 // and behaves like 5D3 description.
