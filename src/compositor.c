@@ -76,6 +76,10 @@ struct MARV *_compositor_create_layer(uint32_t bmp_w, uint32_t bmp_h)
     // This is expected by some Zico functions.
     pBitmapData = UNCACHEABLE((uint8_t*)((((uintptr_t)pBitmapData + 0x100) >> 8) << 8));
 
+    // erase buffer before the layer is enabled, else its old content
+    // can be shown until next redraw
+    bzero32(pBitmapData, BMP_VRAM_SIZE * 4);
+
     // fill MARV data
     pNewLayer->signature    = 0x5652414D;  // MARV
     pNewLayer->bitmap_data  = pBitmapData;
@@ -222,8 +226,8 @@ int compositor_layer_setup()
     rgb_vram_info   = pNewLayer;
     _rgb_vram_layer_id = newLayerID;
 
-    // erase buffer and force redraw
-    rgba_buffer_clear();
+    // buffer was erased in _compositor_create_layer(), force redraw
+    _compositor_force_redraw();
     return 0;
 }
 
