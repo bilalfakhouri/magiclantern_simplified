@@ -1701,9 +1701,17 @@ PROP_HANDLER( PROP_BV ) // camera-specific
 }
 #endif
 
+#ifdef CONFIG_DIGIC_678X
+/* last PROP_SHUTTER; Canon does not send it again when only the mode changes */
+static int shutter_setting = 0;
+#endif
+
 PROP_HANDLER( PROP_SHUTTER )
 {
     int raw = shutter_prop_to_raw(buf, 0);
+    #ifdef CONFIG_DIGIC_678X
+    shutter_setting = raw;
+    #endif
 
     if (!CONTROL_BV) 
     {
@@ -1732,6 +1740,20 @@ PROP_HANDLER( PROP_SHUTTER )
     #endif
     lens_display_set_dirty();
 }
+
+#ifdef CONFIG_DIGIC_678X
+PROP_HANDLER( PROP_SHOOTING_MODE_2 )
+{
+    /* shooting_mode may not be updated yet (propvalues.c) */
+    int mode = buf[0];
+
+    if (!CONTROL_BV && shutter_setting && mode != SHOOTMODE_AV && mode != SHOOTMODE_P)
+    {
+        lensinfo_set_shutter(shutter_setting);
+        lens_display_set_dirty();
+    }
+}
+#endif
 
 PROP_HANDLER( PROP_APERTURE )
 {
