@@ -178,6 +178,23 @@ THUMB_FN(0xe0586a00, CreateMemorySuite)
 THUMB_FN(0xe0586046, CreateMemoryChunk)
 // SRM use disabled via CONFIG_MEMORY_SRM_NOT_WORKING
 
+/** For new EDMAC API **/
+THUMB_FN(0xe0630eb6, PwrMng_WakeSubChips)
+THUMB_FN(0xe0630ee4, PwrMng_SuspendSubChips)
+
+// m2m esub5 stuff, Engine::MemoryToMemoryEsub5.c
+THUMB_FN(0xe0639898, MemToMemEsub5_Setup)       // {read, write} channels, read 58..63
+THUMB_FN(0xe0639922, MemToMemEsub5_Cleanup)
+THUMB_FN(0xe063993c, MemToMemEsub5_RegisterCBR)
+THUMB_FN(0xe0639946, MemToMemEsub5_ResetCBR)
+THUMB_FN(0xe063996c, MemToMemEsub5_SetAddress)  // {read, write} addresses
+THUMB_FN(0xe0639986, MemToMemEsub5_SetSize)     // {read info, write info, mode}
+THUMB_FN(0xe0639952, MemToMemEsub5_Start)
+
+THUMB_FN(0xe057978a, CreateResLockEntry)
+THUMB_FN(0xe0579972, LockEngineResources)
+THUMB_FN(0xe0579a0c, UnLockEngineResources)
+
 /** Uncategorized **/
 DATA_PTR(0x14684, sd_device)
 THUMB_FN(0xe0818adc, _LoadCalendarFromRTC)

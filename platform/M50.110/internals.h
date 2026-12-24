@@ -23,6 +23,9 @@
 /* has LV */
 #define CONFIG_LIVEVIEW
 
+// include edmac-memcpy-d8.c from src dir
+#define CONFIG_EDMAC_MEMCPY_D8
+
 /* hooking EFV_STATE ends with EvfCap crashes, requires investigation */
 //#define CONFIG_STATE_OBJECT_HOOKS
 

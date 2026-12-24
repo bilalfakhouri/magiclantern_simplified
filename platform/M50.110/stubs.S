@@ -214,6 +214,23 @@ THUMB_FN(0xe055374c,  CreateMemoryChunk)                    // called from Creat
 //THUMB_FN(0xe056da22,  SRM_FreeMemoryResourceFor1stJob)      // find refs to "pMessage", there are several similar looking functions using it,
                                                             // Matched to 200D stub, just buffer size differs (0x34 vs 0x30)
 
+/** For new EDMAC API **/
+THUMB_FN(0xe0557ece, PwrMng_WakeSubChips)
+THUMB_FN(0xe0557efc, PwrMng_SuspendSubChips)
+
+// m2m esub5 stuff, EHD/General/MemoryToMemoryEsub5.c
+THUMB_FN(0xe084de9c, MemToMemEsub5_Setup)       // {read, write} channels, read 58..63
+THUMB_FN(0xe084df26, MemToMemEsub5_Cleanup)
+THUMB_FN(0xe084df40, MemToMemEsub5_RegisterCBR)
+THUMB_FN(0xe084df4a, MemToMemEsub5_ResetCBR)
+THUMB_FN(0xe084df70, MemToMemEsub5_SetAddress)  // {read, write} addresses
+THUMB_FN(0xe084df8a, MemToMemEsub5_SetSize)     // {read info, write info, mode}
+THUMB_FN(0xe084df56, MemToMemEsub5_Start)
+
+THUMB_FN(0xe055819e, CreateResLockEntry)
+THUMB_FN(0xe0558386, LockEngineResources)
+THUMB_FN(0xe0558426, UnLockEngineResources)
+
 /** Uncategorized **/
 DATA_PTR(   0x115b8,  sd_device)                            // From function that references "SD_DeviceCreate:"
 THUMB_FN(0xe0637210,  _LoadCalendarFromRTC)                 // "Private" as it now has more arguments, needs a wrapper.
