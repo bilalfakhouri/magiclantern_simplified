@@ -41,4 +41,5 @@
 #define CONFIG_CRASH_LOG
 #define CONFIG_AUTOBACKUP_ROM
 
-#undef CONFIG_PROP_REQUEST_CHANGE
+// only for the properties in property_whitelist.h
+#define CONFIG_PROP_REQUEST_CHANGE

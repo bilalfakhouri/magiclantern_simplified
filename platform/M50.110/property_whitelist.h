@@ -35,6 +35,7 @@ const uint32_t prop_handler_deny[] =
 // allow writes / allow prop_request_change() for these:
 const uint32_t prop_write_allow[] =
 {
+    PROP_LV_ACTION, // PauseLiveView() / ResumeLiveView(), same values as Canon's GUI_SetLvAction
 };
 
 // anything not listed above will allow reads but not writes
