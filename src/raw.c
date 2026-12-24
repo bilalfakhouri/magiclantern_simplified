@@ -1950,7 +1950,7 @@ static int autodetect_black_level(int* black_mean, int* black_stdev_x100)
 //               raw_info.active_area.x2,
 //               raw_info.active_area.y1,
 //               raw_info.active_area.y2);
-    if (raw_info.active_area.x1 > 50) /* use the left black bar for black calibration */
+    if (raw_info.active_area.x1 >= 48) /* use the left black bar for black calibration */
     {
         // FIXME SJE are these magic numbers still appropriate for all cams?
         // I assume they are the black border sizes around the sensor.
