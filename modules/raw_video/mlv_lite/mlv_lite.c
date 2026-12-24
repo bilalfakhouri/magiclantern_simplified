@@ -1759,13 +1759,12 @@ void panning_update()
 static REQUIRES(ShootTask) EXCLUDES(settings_sem)
 void raw_video_enable()
 {
-    take_semaphore(settings_sem, 0);
-
     /* toggle the lv_save_raw flag from raw.c */
+    /* not under settings_sem: deadlock with menu redraw (BMP_LOCK) */
     raw_lv_request();
-    
-    msleep(50);
 
+    take_semaphore(settings_sem, 0);
+    msleep(50);
     give_semaphore(settings_sem);
 }
 
