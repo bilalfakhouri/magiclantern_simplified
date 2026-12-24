@@ -360,6 +360,7 @@ static void do_this_every_second() // called every second
     #ifdef CONFIG_TSKMON
     if (!RECORDING_RAW)
     {
+        tskmon_stack_show_warnings();
         tskmon_stack_check_all();
     }
     #endif

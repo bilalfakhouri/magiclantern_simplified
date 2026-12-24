@@ -26,6 +26,7 @@ static uint32_t tskmon_last_timer_val = 0;
 static uint32_t tskmon_active_time = 0;
 static uint32_t tskmon_total_runtime = 0;
 static uint32_t tskmon_task_runtimes[TSKMON_MAX_TASKS];
+static const char *tskmon_task_name[TSKMON_MAX_TASKS];
 static uint32_t tskmon_task_stack_free[TSKMON_MAX_TASKS];
 static uint32_t tskmon_task_stack_used[TSKMON_MAX_TASKS];
 static uint32_t tskmon_task_stack_check[TSKMON_MAX_TASKS];
@@ -157,6 +158,8 @@ static void tskmon_update_runtime(struct task *task, uint32_t active_time)
     }
 }
 
+/* called from the task switch, on the stack of the task being switched out:
+ * keep stack usage low, don't print from here */
 static void tskmon_stack_checker(struct task *next_task)
 {
     uint32_t id = (next_task->taskId) & (TSKMON_MAX_TASKS-1);
@@ -176,41 +179,59 @@ static void tskmon_stack_checker(struct task *next_task)
         ptr++;
     }
 
+    tskmon_task_name[id] = next_task->name;
     tskmon_task_stack_free[id] = free;
     tskmon_task_stack_used[id] = next_task->stackSize - free;
     tskmon_task_stack_check[id] = 0;
+}
 
-    /* at 1024 it gives warning for PowerMgr task */
-    const char *task_name = NULL;
-    if (free < 256)
+/* prints a line for each task found low on stack since the last
+ * tskmon_stack_check_all(); call it from a ML task */
+void tskmon_stack_show_warnings()
+{
+    int y = 0;
+
+    for (int id = 0; id < TSKMON_MAX_TASKS; id++)
     {
-        task_name = next_task->name;
-        
+        uint32_t free = tskmon_task_stack_free[id];
+        uint32_t used = tskmon_task_stack_used[id];
+
+        /* not checked this time, or never */
+        if (tskmon_task_stack_check[id] || !used)
+            continue;
+
+        /* at 1024 it gives warning for PowerMgr task */
+        if (free >= 256)
+            continue;
+
+        const char *task_name = tskmon_task_name[id];
+
         /* at 136 it gives warning for LightMeasure task (5D2/7D) - Canon allocated only 512 bytes for this task */
         #if defined(CONFIG_5D2) || defined(CONFIG_7D)
         if (streq(task_name, "LightMeasure") && free > 64)
-            return;
+            continue;
         #endif
 
         #if defined(CONFIG_200D) || defined(CONFIG_6D2)
         // this might be CONFIG_DIGIC_VII
         if (streq(task_name, "RTCMgr") && free > 128)
-            return; // RTCMgr uses 796 of 1024, 228 free
+            continue; // RTCMgr uses 796 of 1024, 228 free
         if (streq(task_name, "idle") && free > 64)
-            return; // in Play mode, uses 128 of 256, 128 free
+            continue; // in Play mode, uses 128 of 256, 128 free
         #endif
 
-        #if defined(CONFIG_M6II)
+        #if defined(CONFIG_M6II) || defined(CONFIG_M50)
         if (streq(task_name, "HeartBeat0") && free > 192)
-            return; // uses 264 of 512, 248 free
+            continue; // uses 264 of 512, 248 free
         #endif
 
-        bmp_printf(FONT(FONT_MED, free < 128 ? COLOR_RED : COLOR_WHITE, COLOR_BLACK), 0, 0, 
+        bmp_printf(FONT(FONT_MED, free < 128 ? COLOR_RED : COLOR_WHITE, COLOR_BLACK), 0, y,
             "[%d] %s: stack %s: free=%d used=%d ",
             id, task_name,
             free < 128 ? "overflow" : "warning",
-            free, next_task->stackSize - free
+            free, used
         );
+        y += font_med.height;
     }
 }
 
