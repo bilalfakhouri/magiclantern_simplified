@@ -1089,6 +1089,12 @@ int raw_update_params_work()
         skip_left   = (width == 4368 || width == 4288) ? 264 : 88;
         #endif
 
+        #ifdef CONFIG_M6II
+        // these are for 1080p and photo LV (2384), 4K (3568), x5 (5376)
+        skip_top    = width == 5376 ? 72 : 36;
+        skip_left   = width == 5376 ? 144 : width == 3568 ? 72 : 48;
+        #endif
+
         dbg_printf("LV raw buffer: %x (%dx%d)\n", raw_info.buffer, width, height);
         dbg_printf("Skip left:%d right:%d top:%d bottom:%d\n", skip_left, skip_right, skip_top, skip_bottom);
 #endif

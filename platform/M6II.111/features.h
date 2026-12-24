@@ -44,6 +44,9 @@
 #define FEATURE_PICSTYLE
 #define CONFIG_PROP_REQUEST_CHANGE
 
+// needed to enable mlv_lite (with FEATURE_PICSTYLE)
+#define CONFIG_RAW_LIVEVIEW
+
 // Fast disk logging
 #define FEATURE_DISK_LOG
 

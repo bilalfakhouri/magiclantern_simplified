@@ -183,9 +183,26 @@ void _EngDrvOut(uint32_t reg, uint32_t value)
     return;
 }
 
+// No shamem on D8, reads are done directly.
 uint32_t shamem_read(uint32_t addr)
 {
-    return 0;
+    if (addr >> 28 != 0xD)
+    {
+        // For now block any attempts to r/w outside 0xDxxxxxxx range.
+        // Those are likely just wrong, coming from legacy code.
+        // Log them instead.
+        DryosDebugMsg(0, 15, "shamem_read from %08x - aborted", addr);
+        return 0;
+    }
+
+    return *(volatile uint32_t *)addr;
+}
+
+// ErrCardForLVApp_handler DNE on R... maybe because it is always LV?
+// We need only address of that handler so this should do.
+void ErrCardForLVApp_handler()
+{
+    return;
 }
 
 void _engio_write(uint32_t* reg_list)

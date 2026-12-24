@@ -30,6 +30,8 @@
 
 #define BGMT_PRESS_HALFSHUTTER       0x9C // unpress 0x9D
 
+#define BGMT_REC                     0x2C
+
 // needed for correct shutdown from powersave modes
 #define GMT_GUICMD_LOCK_OFF          0xAC // GUICMD_LOCK_OFF
 #define GMT_GUICMD_START_AS_CHECK    0xB3 // GUICMD_START_AS_CHECK
